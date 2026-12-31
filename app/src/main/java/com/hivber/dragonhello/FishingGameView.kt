@@ -239,13 +239,13 @@ class FishingGameView(
     private fun spawnParticles(x: Float, y: Float, count: Int, baseColor: Int) {
         for (i in 0 until count) {
             val p = particles.firstOrNull { !it.active } ?: break
-            val angle = (random(628) / 100f) * (PI.toFloat() / 3.1415927f)
+            val angle = random(628) / 100f
             val speed = dp(38f + random(150))
             p.active = true
             p.x = x
             p.y = y
-            p.vx = cos(angle) * speed
-            p.vy = sin(angle) * speed
+            p.vx = cos(angle.toDouble()).toFloat() * speed
+            p.vy = sin(angle.toDouble()).toFloat() * speed
             p.radius = dp(1.5f + random(35) / 10f)
             p.life = 0.22f + random(30) / 100f
             p.maxLife = p.life
