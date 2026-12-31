@@ -90,8 +90,11 @@ class FishingGameView(
     }
     private val fishTypes = ArrayList<FishType>()
     private var seaweed: Bitmap? = null
+    private var seaweedAlt: Bitmap? = null
     private var rock: Bitmap? = null
+    private var rockAlt: Bitmap? = null
     private var bubbleBitmap: Bitmap? = null
+    private var bubbleAlt: Bitmap? = null
     private var coins = initialCoins
     private var kills = 0
     private var wave = 1
@@ -129,8 +132,11 @@ class FishingGameView(
             fishTypes.add(FishType(fishTypes[4].bitmap, dp(52f), 300, 10, 1.55f, true))
         }
         seaweed = load("background_seaweed_a")
+        seaweedAlt = load("background_seaweed_c")
         rock = load("rock_a")
+        rockAlt = load("rock_b")
         bubbleBitmap = load("bubble_a")
+        bubbleAlt = load("bubble_b")
         for (i in bubbles.indices) {
             bubbles[i].x = dp(18f + (i * 47 % 320))
             bubbles[i].y = dp(40f + (i * 83 % 650))
@@ -347,12 +353,14 @@ class FishingGameView(
         canvas.drawPath(cannonPath, paint)
         paint.shader = null
         drawBitmap(canvas, seaweed, dp(4f), h - dp(196f), dp(92f), dp(150f), 0.95f)
+        drawBitmap(canvas, seaweedAlt, w * 0.19f, h - dp(168f), dp(72f), dp(116f), 0.78f)
         drawBitmap(canvas, seaweed, w - dp(100f), h - dp(184f), dp(92f), dp(138f), 0.90f)
+        drawBitmap(canvas, seaweedAlt, w * 0.70f, h - dp(158f), dp(66f), dp(108f), 0.76f)
         drawBitmap(canvas, rock, w * 0.28f, h - dp(86f), dp(72f), dp(52f), 0.92f)
-        drawBitmap(canvas, rock, w * 0.72f, h - dp(76f), dp(54f), dp(40f), 0.88f)
+        drawBitmap(canvas, rockAlt, w * 0.72f, h - dp(76f), dp(54f), dp(40f), 0.88f)
 
         for (b in bubbles) {
-            val bmp = bubbleBitmap
+            val bmp = if (bubbles.indexOf(b) % 2 == 0) bubbleBitmap else bubbleAlt
             if (bmp != null) {
                 val d = b.radius * 3.2f
                 drawBitmap(canvas, bmp, b.x - d / 2f, b.y - d / 2f, d, d, 0.48f)
