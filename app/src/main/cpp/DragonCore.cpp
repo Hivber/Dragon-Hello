@@ -1,23 +1,10 @@
 #include <jni.h>
-#include <mutex>
-#include <random>
-
-namespace {
-std::mutex rngMutex;
-std::mt19937_64& generator() {
-    static std::mt19937_64 rng([] {
-        std::random_device rd;
-        std::seed_seq seed{rd(), rd(), rd(), rd(), rd(), rd(), rd(), rd()};
-        return std::mt19937_64(seed);
-    }());
-    return rng;
-}
-}
+#include <cstdlib>
+#include <cstdint>
 
 extern "C" JNIEXPORT jint JNICALL
 Java_com_hivber_dragonhello_MainActivity_nativeRandom(JNIEnv*, jobject, jint bound) {
     if (bound <= 0) return 0;
-    std::lock_guard<std::mutex> lock(rngMutex);
-    std::uniform_int_distribution<jint> distribution(0, bound - 1);
-    return distribution(generator());
+    // Android bionic arc4random_uniform uses OS-provided cryptographic randomness.
+    return static_cast<jint>(::arc4random_uniform(static_cast<uint32_t>(bound)));
 }
