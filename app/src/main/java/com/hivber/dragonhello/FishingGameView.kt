@@ -443,11 +443,13 @@ class FishingGameView(
                     return true
                 }
                 if (event.actionMasked == MotionEvent.ACTION_DOWN && y > height - dp(138f)) {
+                    controlTouch = true
                     if (x < dp(95f)) power = max(1, power - 1)
                     else if (x > width - dp(95f)) power = min(4, power + 1)
                     invalidate()
                     return true
                 }
+                if (controlTouch) return true
                 targetX = x
                 targetY = y.coerceAtMost(height - dp(150f))
                 firing = true
