@@ -31,7 +31,7 @@ class FishingGameView(
     private val onCoinsChanged: (Int) -> Unit,
     private val onExit: () -> Unit
 ) : View(context) {
-    private data class FishType(val bitmap: Bitmap, val speed: Float, val reward: Int, val hp: Int, val scale: Float)
+    private data class FishType(val bitmap: Bitmap, val speed: Float, val reward: Int, val hp: Int, val scale: Float, val special: Boolean = false)
     private class Fish {
         var active = false
         var x = 0f
@@ -45,6 +45,7 @@ class FishingGameView(
         var type = 0
         var phase = 0f
         var hitFlash = 0f
+        var special = false
     }
     private class Shot {
         var active = false
@@ -123,6 +124,9 @@ class FishingGameView(
         for (i in fishNames.indices) {
             val bitmap = load(fishNames[i]) ?: continue
             fishTypes.add(FishType(bitmap, dp(speeds[i]), rewards[i], health[i], scales[i]))
+        }
+        if (fishTypes.size >= 5) {
+            fishTypes.add(FishType(fishTypes[4].bitmap, dp(52f), 300, 10, 1.55f, true))
         }
         seaweed = load("background_seaweed_a")
         rock = load("rock_a")
@@ -225,7 +229,7 @@ class FishingGameView(
                         f.active = false
                         spawnParticles(f.x, f.y, 22, Color.rgb(255, 219, 125))
                         coins += f.reward
-                        spawnPopup("+${f.reward}", f.x, f.y)
+                        spawnPopup(if (f.special) "宝藏鱼 +${f.reward}" else "+${f.reward}", f.x, f.y)
                         kills++
                         wave = 1 + kills / 12
                         onCoinsChanged(coins)
@@ -267,6 +271,7 @@ class FishingGameView(
         val slot = fish.firstOrNull { !it.active } ?: return
         val tierRoll = random(100)
         val typeIndex = when {
+            fishTypes.size > 8 && tierRoll < 2 -> fishTypes.lastIndex
             tierRoll < 38 -> random(min(3, fishTypes.size))
             tierRoll < 72 -> min(fishTypes.size - 1, 3 + random(2))
             tierRoll < 94 -> min(fishTypes.size - 1, 5 + random(2))
@@ -285,6 +290,7 @@ class FishingGameView(
         slot.maxHp = type.hp
         slot.reward = type.reward
         slot.type = typeIndex
+        slot.special = type.special
         slot.phase = random(628) / 100f
         slot.hitFlash = 0f
     }
@@ -393,6 +399,15 @@ class FishingGameView(
         val bmp = fishTypes[f.type].bitmap
         val scale = fishTypes[f.type].scale
         val size = dp(62f) * scale
+        if (f.special) {
+            paint.color = Color.argb(58, 255, 210, 74)
+            canvas.drawCircle(f.x, f.y, size * 0.68f + sin(elapsed * 4f) * dp(4f), paint)
+            paint.color = Color.rgb(255, 211, 92)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = dp(2f)
+            canvas.drawCircle(f.x, f.y, size * 0.62f + sin(elapsed * 4f) * dp(4f), paint)
+            paint.style = Paint.Style.FILL
+        }
         canvas.save()
         if (f.vx < 0f) {
             canvas.scale(-1f, 1f, f.x, f.y)
@@ -405,6 +420,13 @@ class FishingGameView(
         canvas.drawBitmap(bmp, null, dst, paint)
         paint.alpha = 255
         canvas.restore()
+        if (f.special) {
+            paint.color = Color.rgb(255, 226, 133)
+            paint.textSize = dp(11f)
+            paint.textAlign = Paint.Align.CENTER
+            paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
+            canvas.drawText("宝藏鱼", f.x, f.y - size * 0.58f, paint)
+        }
         if (f.maxHp > 1) {
             val barW = size * 0.62f
             val y = f.y + size * 0.40f
