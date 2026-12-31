@@ -329,6 +329,17 @@ class FishingGameView(
             paint.color = Color.rgb(255, 238, 156)
             canvas.drawCircle(s.x, s.y, dp(5f), paint)
         }
+        if (firing && !gameOver) {
+            paint.color = Color.argb(175, 255, 239, 185)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = dp(1.3f)
+            canvas.drawCircle(targetX, targetY, dp(12f), paint)
+            canvas.drawLine(targetX - dp(20f), targetY, targetX - dp(7f), targetY, paint)
+            canvas.drawLine(targetX + dp(7f), targetY, targetX + dp(20f), targetY, paint)
+            canvas.drawLine(targetX, targetY - dp(20f), targetX, targetY - dp(7f), paint)
+            canvas.drawLine(targetX, targetY + dp(7f), targetX, targetY + dp(20f), paint)
+            paint.style = Paint.Style.FILL
+        }
         drawCannon(canvas, w, h)
         drawHud(canvas, w, h)
     }
