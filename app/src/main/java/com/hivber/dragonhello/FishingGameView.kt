@@ -107,6 +107,7 @@ class FishingGameView(
     private var firing = false
     private var controlTouch = false
     private var fireCooldown = 0f
+    private var cannonFlash = 0f
     private var spawnCooldown = 0.2f
     private var elapsed = 0f
     private var lastFrameNs = 0L
@@ -198,6 +199,7 @@ class FishingGameView(
             spawnCooldown = max(0.38f, 0.95f - wave * 0.035f) + random(70) / 100f
         }
         fireCooldown -= dt
+        cannonFlash = max(0f, cannonFlash - dt)
         if (firing && fireCooldown <= 0f && !gameOver) fireShot(w, h)
         for (f in fish) {
             if (!f.active) continue
@@ -335,6 +337,8 @@ class FishingGameView(
         slot.vy = dy * velocity
         slot.damage = power
         slot.life = 0f
+        cannonFlash = 0.11f
+        spawnParticles(originX + dx * dp(48f), originY + dy * dp(48f), 5, Color.rgb(255, 214, 112))
         coins -= shotCost
         onCoinsChanged(coins)
         fireCooldown = fireInterval
@@ -400,6 +404,9 @@ class FishingGameView(
             canvas.drawText(p.label, p.x, p.y, paint)
         }
         for (s in shots) if (s.active) {
+            paint.color = Color.argb(85, 255, 196, 70)
+            paint.strokeWidth = dp(4f)
+            canvas.drawLine(s.x - s.vx * 0.025f, s.y - s.vy * 0.025f, s.x, s.y, paint)
             paint.color = Color.argb(80, 255, 196, 70)
             canvas.drawCircle(s.x, s.y, dp(13f), paint)
             paint.color = Color.rgb(255, 238, 156)
@@ -487,6 +494,13 @@ class FishingGameView(
         canvas.drawCircle(cx, cy, dp(25f), paint)
         paint.color = Color.rgb(73, 48, 40)
         canvas.drawCircle(cx, cy, dp(16f), paint)
+        if (cannonFlash > 0f) {
+            val strength = (cannonFlash / 0.11f).coerceIn(0f, 1f)
+            paint.color = Color.argb((210f * strength).toInt(), 255, 226, 139)
+            canvas.drawCircle(cx, cy - dp(66f), dp(8f + 7f * strength), paint)
+            paint.color = Color.argb((110f * strength).toInt(), 255, 169, 64)
+            canvas.drawCircle(cx, cy - dp(66f), dp(15f + 9f * strength), paint)
+        }
         canvas.restore()
     }
 
