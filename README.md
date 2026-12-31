@@ -28,6 +28,16 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 
 Fish, hit-outline, and underwater scenery PNGs are from **Kenney — Fish Pack**, licensed under **CC0 1.0 Universal**. Additional 128×128 assets were copied directly from the `Double/` folder of the public mirror. All selected files and the license record are in `app/src/main/assets/fishing/`. See `ASSET_LICENSE.txt` and https://kenney.nl/assets/fish-pack.
 
+## Fish art replacement research
+
+The current Kenney sprites are retained only as a temporary prototype fallback; they are not the final arcade fish art.
+
+- **Polyy.AI — 2D Fish Sprites Pack (CC0 1.0):** 25 rendered fish species, 30 rotation views, 48/64/96 px cells, plus aligned normal and height maps. The pack is 49 MB and uses AI-assisted graphics. Its 25-degree elevated view may not match the game's side-on fish movement, so it must be tested in-game before adoption. https://polyyai.itch.io/2d-fish-sprites-pack
+- **Pixor — Fish (CC0):** 3D-derived 32/48/64 px sprite sheets with eight directions and a flop animation, plus GLB/Blender source. This is useful for a lightweight animation prototype, but its pixel-art finish is not the intended final commercial arcade look. https://pixor.art/library/food/fish/
+- **Kenney Fish Pack (CC0 1.0):** remains licensed and documented, but its simple cartoon treatment is the reason it is no longer considered suitable as the final main fish set.
+
+Do not describe any candidate as integrated until its actual files have been imported, reviewed at phone resolution, and wired into the runtime renderer.
+
 ## Stack
 
 - Kotlin Android host and gameplay
