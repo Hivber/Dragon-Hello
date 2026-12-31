@@ -5,7 +5,7 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 ## Current playable modes
 
 ### Fish shooter — primary mode
-- Real-time portrait underwater arcade scene with continuously swimming fish.
+- Real-time portrait underwater arcade scene with a rebuilt deep-ocean backdrop, layered reef silhouettes, and a hard-edged gold-trimmed arcade HUD.
 - Nine fish variants sourced from Kenney's CC0 Fish Pack, plus matching hit-outline sprites and an expanded set of layered seaweed, rocks, and bubble sprites.
 - Touch-and-hold aiming and automatic cannon fire; shots travel through the scene and use hit-radius collision against live fish.
 - Fish have different movement speeds, hit points, sizes, and coin rewards. Larger species take multiple hits and pay more.
@@ -13,8 +13,8 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 - Fish waves become denser as the player's kill count increases.
 - Coins are deducted when firing and awarded only when a fish is defeated. Balance persists locally.
 - Fixed-size fish, projectile, floating-reward, and particle pools reduce per-frame allocation pressure.
-- Fish swim with a subtle body sway; hits emit water-like spark particles and matching outline flashes, while captures trigger a gold particle burst.
-- The cannon has a brief muzzle flash and projectiles leave short trails to make aiming and firing easier to read.
+- Fish sprites preserve their source aspect ratio, use subtle motion and depth shadows, and hits emit water-like spark particles; captures trigger a gold particle burst.
+- The cannon has a layered steel-and-brass housing, a brief muzzle flash, and projectiles leave short trails to make aiming and firing easier to read.
 - A rare treasure fish encounter appears with a gold aura, a 10-hit health bar, and a 300-coin reward.
 
 ### Slot machine
@@ -38,7 +38,7 @@ Fish, hit-outline, and underwater scenery PNGs are from **Kenney — Fish Pack**
 
 ## Current limitations / next work
 
-The fish shooter is a playable prototype, not a finished commercial-grade game. Fish still use static directional sprites with procedural body sway rather than authored frame-by-frame animation. Dedicated capture-net effects, cannon and impact audio, more enemy patterns, the real lucky-wheel game, and device-level performance/touch testing remain outstanding.
+The fish shooter is a playable prototype, not a finished commercial-grade game. This presentation pass improves the underwater depth, cannon silhouette, fish proportions, and HUD, but the current Kenney fish remain simple cartoon sprites and are not yet suitable as the final commercial arcade fish art. The next art pass must replace them with a cohesive set of high-detail, pre-rendered fish sprites and authored swim/death animation. Dedicated capture-net effects, cannon and impact audio, more enemy patterns, the real lucky-wheel game, and device-level performance/touch testing also remain outstanding.
 
 ## Security model
 
