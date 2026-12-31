@@ -16,6 +16,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
 
     companion object {
+        private const val SLOT_COST = 20
         init { System.loadLibrary("dragoncore") }
     }
 
@@ -172,7 +173,4 @@ class MainActivity : Activity() {
         if (::balance.isInitialized) balance.text = "金币余额：$coins"
     }
 
-    companion object {
-        private const val SLOT_COST = 20
-    }
 }
