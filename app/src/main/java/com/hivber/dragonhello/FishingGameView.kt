@@ -470,6 +470,7 @@ class FishingGameView(
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                controlTouch = false
                 if (gameOver && y > height * 0.50f && y < height * 0.64f) onExit()
                 firing = false
                 return true
