@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(dragoncore LANGUAGES CXX)
+add_library(dragoncore SHARED DragonCore.cpp)
+find_library(log-lib log)
+target_link_libraries(dragoncore ${log-lib})
+target_compile_options(dragoncore PRIVATE -O3 -fvisibility=hidden -ffunction-sections -fdata-sections)
+target_link_options(dragoncore PRIVATE -Wl,--gc-sections)
