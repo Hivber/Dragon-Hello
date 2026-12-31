@@ -266,7 +266,18 @@ class FishingGameView(
             val x = w * (i / 4f) + sin(elapsed * 0.25f + i) * dp(18f)
             canvas.drawOval(x - dp(22f), dp(45f), x + dp(22f), h * 0.72f, paint)
         }
-        drawBitmap(canvas, terrain, 0f, h - dp(112f), w, dp(116f), 0.82f)
+        cannonPath.reset()
+        cannonPath.moveTo(0f, h - dp(92f))
+        cannonPath.quadTo(w * 0.24f, h - dp(126f), w * 0.50f, h - dp(96f))
+        cannonPath.quadTo(w * 0.78f, h - dp(68f), w, h - dp(104f))
+        cannonPath.lineTo(w, h)
+        cannonPath.lineTo(0f, h)
+        cannonPath.close()
+        paint.shader = LinearGradient(0f, h - dp(125f), 0f, h,
+            intArrayOf(Color.rgb(153, 133, 83), Color.rgb(75, 82, 61), Color.rgb(33, 54, 49)),
+            null, Shader.TileMode.CLAMP)
+        canvas.drawPath(cannonPath, paint)
+        paint.shader = null
         drawBitmap(canvas, seaweed, dp(4f), h - dp(196f), dp(92f), dp(150f), 0.95f)
         drawBitmap(canvas, seaweed, w - dp(100f), h - dp(184f), dp(92f), dp(138f), 0.90f)
         drawBitmap(canvas, rock, w * 0.28f, h - dp(86f), dp(72f), dp(52f), 0.92f)
