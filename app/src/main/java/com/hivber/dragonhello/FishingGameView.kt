@@ -56,6 +56,13 @@ class FishingGameView(
         var life = 0f
     }
     private class Bubble(var x: Float, var y: Float, var radius: Float, var speed: Float, var drift: Float)
+    private class Popup {
+        var active = false
+        var label = ""
+        var x = 0f
+        var y = 0f
+        var life = 0f
+    }
 
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = v * density
@@ -64,6 +71,7 @@ class FishingGameView(
     private val cannonPath = Path()
     private val fish = Array(28) { Fish() }
     private val shots = Array(20) { Shot() }
+    private val popups = Array(12) { Popup() }
     private val bubbles = Array(16) { i ->
         Bubble(0f, 0f, dp(2f + (i % 4) * 1.4f), dp(16f + (i % 5) * 8f), dp((i % 3 - 1) * 4f))
     }
@@ -196,6 +204,15 @@ class FishingGameView(
                 }
             }
         }
+    }
+
+    private fun spawnPopup(label: String, x: Float, y: Float) {
+        val popup = popups.firstOrNull { !it.active } ?: popups[0]
+        popup.active = true
+        popup.label = label
+        popup.x = x
+        popup.y = y
+        popup.life = 0.85f
     }
 
     private fun spawnFish(w: Float, h: Float) {
