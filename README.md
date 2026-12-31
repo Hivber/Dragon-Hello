@@ -13,7 +13,8 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 - Fish waves become denser as the player's kill count increases.
 - Coins are deducted when firing and awarded only when a fish is defeated. Balance persists locally.
 - Fixed-size fish, projectile, floating-reward, and particle pools reduce per-frame allocation pressure.
-- Fish swim with a subtle body sway; hits emit water-like spark particles and captures trigger a gold particle burst.
+- Fish swim with a subtle body sway; hits emit water-like spark particles and matching outline flashes, while captures trigger a gold particle burst.
+- The cannon has a brief muzzle flash and projectiles leave short trails to make aiming and firing easier to read.
 - A rare treasure fish encounter appears with a gold aura, a 10-hit health bar, and a 300-coin reward.
 
 ### Slot machine
