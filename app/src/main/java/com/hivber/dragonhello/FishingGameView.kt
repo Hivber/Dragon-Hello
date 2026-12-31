@@ -68,7 +68,6 @@ class FishingGameView(
         Bubble(0f, 0f, dp(2f + (i % 4) * 1.4f), dp(16f + (i % 5) * 8f), dp((i % 3 - 1) * 4f))
     }
     private val fishTypes = ArrayList<FishType>()
-    private var terrain: Bitmap? = null
     private var seaweed: Bitmap? = null
     private var rock: Bitmap? = null
     private var bubbleBitmap: Bitmap? = null
@@ -105,7 +104,6 @@ class FishingGameView(
             val bitmap = load(fishNames[i]) ?: continue
             fishTypes.add(FishType(bitmap, dp(speeds[i]), rewards[i], health[i], scales[i]))
         }
-        terrain = load("background_terrain")
         seaweed = load("background_seaweed_a")
         rock = load("rock_a")
         bubbleBitmap = load("bubble_a")
