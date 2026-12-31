@@ -50,8 +50,8 @@ class MainActivity : Activity() {
         root.addView(makeText("离线娱乐 · 虚拟金币 · 不涉及真钱", 13f, Color.LTGRAY))
         status = makeText("选择一种玩法开始体验", 16f)
         root.addView(status)
+        addMode(root, "🐠 捕鱼主玩法", 1)
         addMode(root, "🎰 电子老虎机", 0)
-        addMode(root, "🐠 捕鱼挑战", 1)
         addMode(root, "🎡 幸运转盘", 2)
         root.addView(Button(this).apply {
             text = "重置演示金币"
