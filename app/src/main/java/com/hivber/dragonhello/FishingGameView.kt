@@ -56,6 +56,17 @@ class FishingGameView(
         var life = 0f
     }
     private class Bubble(var x: Float, var y: Float, var radius: Float, var speed: Float, var drift: Float)
+    private class Particle {
+        var active = false
+        var x = 0f
+        var y = 0f
+        var vx = 0f
+        var vy = 0f
+        var radius = 2f
+        var life = 0f
+        var maxLife = 0.35f
+        var color = Color.WHITE
+    }
     private class Popup {
         var active = false
         var label = ""
@@ -72,6 +83,7 @@ class FishingGameView(
     private val fish = Array(28) { Fish() }
     private val shots = Array(20) { Shot() }
     private val popups = Array(12) { Popup() }
+    private val particles = Array(72) { Particle() }
     private val bubbles = Array(16) { i ->
         Bubble(0f, 0f, dp(2f + (i % 4) * 1.4f), dp(16f + (i % 5) * 8f), dp((i % 3 - 1) * 4f))
     }
@@ -175,6 +187,15 @@ class FishingGameView(
             f.hitFlash = max(0f, f.hitFlash - dt)
             if (f.x < -dp(150f) || f.x > w + dp(150f)) f.active = false
         }
+        for (p in particles) {
+            if (!p.active) continue
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            p.vy += dp(90f) * dt
+            p.vx *= 0.985f
+            p.life -= dt
+            if (p.life <= 0f) p.active = false
+        }
         for (p in popups) {
             if (!p.active) continue
             p.y -= dp(34f) * dt
@@ -198,9 +219,11 @@ class FishingGameView(
                 if (dx * dx + dy * dy <= rr * rr) {
                     s.active = false
                     f.hp -= s.damage
-                    f.hitFlash = 0.12f
+                    f.hitFlash = 0.16f
+                    spawnParticles(f.x, f.y, 7, Color.rgb(120, 235, 255))
                     if (f.hp <= 0) {
                         f.active = false
+                        spawnParticles(f.x, f.y, 22, Color.rgb(255, 219, 125))
                         coins += f.reward
                         spawnPopup("+${f.reward}", f.x, f.y)
                         kills++
@@ -210,6 +233,23 @@ class FishingGameView(
                     break
                 }
             }
+        }
+    }
+
+    private fun spawnParticles(x: Float, y: Float, count: Int, baseColor: Int) {
+        for (i in 0 until count) {
+            val p = particles.firstOrNull { !it.active } ?: break
+            val angle = (random(628) / 100f) * (PI.toFloat() / 3.1415927f)
+            val speed = dp(38f + random(150))
+            p.active = true
+            p.x = x
+            p.y = y
+            p.vx = cos(angle) * speed
+            p.vy = sin(angle) * speed
+            p.radius = dp(1.5f + random(35) / 10f)
+            p.life = 0.22f + random(30) / 100f
+            p.maxLife = p.life
+            p.color = if (random(4) == 0) Color.WHITE else baseColor
         }
     }
 
@@ -316,6 +356,11 @@ class FishingGameView(
             }
         }
         for (f in fish) if (f.active) drawFish(canvas, f)
+        for (p in particles) if (p.active) {
+            val alpha = (255f * (p.life / p.maxLife).coerceIn(0f, 1f)).toInt()
+            paint.color = (p.color and 0x00FFFFFF) or (alpha shl 24)
+            canvas.drawCircle(p.x, p.y, p.radius * (0.45f + p.life / p.maxLife * 0.55f), paint)
+        }
         for (p in popups) if (p.active) {
             paint.color = Color.argb((p.life / 0.85f * 255f).toInt().coerceIn(0, 255), 255, 226, 133)
             paint.textAlign = Paint.Align.CENTER
@@ -352,6 +397,8 @@ class FishingGameView(
         if (f.vx < 0f) {
             canvas.scale(-1f, 1f, f.x, f.y)
         }
+        val swimAngle = sin(elapsed * 7.2f + f.phase) * 3.2f
+        canvas.rotate(swimAngle, f.x, f.y)
         val alpha = if (f.hitFlash > 0f) 255 else 245
         paint.alpha = alpha
         val dst = RectF(f.x - size * 0.5f, f.y - size * 0.5f, f.x + size * 0.5f, f.y + size * 0.5f)
