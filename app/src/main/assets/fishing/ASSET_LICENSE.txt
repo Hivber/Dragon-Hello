@@ -1,1 +1,10 @@
-Fishing art assets in this directory are selected from Kenney's Fish Pack.\nCreator: Kenney (https://kenney.nl/assets/fish-pack)\nLicense: CC0 1.0 Universal — public-domain dedication. Commercial use and modification permitted; attribution is not required.\nLicense text: https://creativecommons.org/publicdomain/zero/1.0/\nIndividual PNG files were retrieved from the Fish Pack folder in https://github.com/shorepine/kenney.\n
+Fishing art assets in this directory are selected from Kenney's Fish Pack.
+Creator: Kenney (https://kenney.nl/assets/fish-pack)
+License: CC0 1.0 Universal — public-domain dedication. Commercial use, modification, and redistribution are permitted; attribution is not required.
+License text: https://creativecommons.org/publicdomain/zero/1.0/
+
+Source mirror: https://github.com/shorepine/kenney
+Original pack paths:
+- 2d/Fish Pack/Double/ — 128x128 fish, outlines, bubbles, rocks, and seaweed sprites.
+- 2d/Fish Pack/ — original selected fish and scenery PNGs.
+The Double variants were copied without modification into this project. The original source mirror identifies the entire Kenney library as CC0.
