@@ -89,12 +89,15 @@ class FishingGameView(
         Bubble(0f, 0f, dp(2f + (i % 4) * 1.4f), dp(16f + (i % 5) * 8f), dp((i % 3 - 1) * 4f))
     }
     private val fishTypes = ArrayList<FishType>()
+    private val fishOutlines = ArrayList<Bitmap?>()
+    private val seaweedExtras = ArrayList<Bitmap>()
     private var seaweed: Bitmap? = null
     private var seaweedAlt: Bitmap? = null
     private var rock: Bitmap? = null
     private var rockAlt: Bitmap? = null
     private var bubbleBitmap: Bitmap? = null
     private var bubbleAlt: Bitmap? = null
+    private var bubbleExtra: Bitmap? = null
     private var coins = initialCoins
     private var kills = 0
     private var wave = 1
@@ -119,24 +122,30 @@ class FishingGameView(
             context.assets.open("fishing/$name.png").use { BitmapFactory.decodeStream(it) }
         } catch (_: Exception) { null }
 
-        val fishNames = arrayOf("fish_blue", "fish_green", "fish_orange", "fish_red", "fish_pink", "fish_brown", "fish_grey", "fish_grey_long_a")
-        val speeds = floatArrayOf(74f, 96f, 82f, 112f, 66f, 58f, 48f, 42f)
-        val rewards = intArrayOf(8, 12, 15, 20, 28, 35, 55, 90)
-        val health = intArrayOf(1, 1, 1, 2, 2, 2, 3, 4)
-        val scales = floatArrayOf(0.72f, 0.82f, 0.78f, 0.9f, 1.0f, 1.08f, 1.25f, 1.42f)
+        val fishNames = arrayOf("fish_blue", "fish_green", "fish_orange", "fish_red", "fish_pink", "fish_brown", "fish_grey", "fish_grey_long_a", "fish_grey_long_b")
+        val speeds = floatArrayOf(74f, 96f, 82f, 112f, 66f, 58f, 48f, 42f, 50f)
+        val rewards = intArrayOf(8, 12, 15, 20, 28, 35, 55, 90, 72)
+        val health = intArrayOf(1, 1, 1, 2, 2, 2, 3, 4, 3)
+        val scales = floatArrayOf(0.72f, 0.82f, 0.78f, 0.9f, 1.0f, 1.08f, 1.25f, 1.42f, 1.34f)
         for (i in fishNames.indices) {
             val bitmap = load(fishNames[i]) ?: continue
             fishTypes.add(FishType(bitmap, dp(speeds[i]), rewards[i], health[i], scales[i]))
         }
+        val outlineNames = arrayOf("fish_blue_outline", "fish_green_outline", "fish_orange_outline", "fish_red_outline", "fish_pink_outline", "", "", "", "")
+        for (name in outlineNames) fishOutlines.add(if (name.isEmpty()) null else load(name))
         if (fishTypes.size >= 5) {
             fishTypes.add(FishType(fishTypes[4].bitmap, dp(52f), 300, 10, 1.55f, true))
         }
         seaweed = load("background_seaweed_a")
         seaweedAlt = load("background_seaweed_c")
+        for (name in arrayOf("background_seaweed_b", "background_seaweed_d", "background_seaweed_e", "background_seaweed_f", "background_seaweed_g", "background_seaweed_h")) {
+            load(name)?.let { seaweedExtras.add(it) }
+        }
         rock = load("rock_a")
         rockAlt = load("rock_b")
         bubbleBitmap = load("bubble_a")
         bubbleAlt = load("bubble_b")
+        bubbleExtra = load("bubble_c")
         for (i in bubbles.indices) {
             bubbles[i].x = dp(18f + (i * 47 % 320))
             bubbles[i].y = dp(40f + (i * 83 % 650))
@@ -276,12 +285,14 @@ class FishingGameView(
         if (fishTypes.isEmpty()) return
         val slot = fish.firstOrNull { !it.active } ?: return
         val tierRoll = random(100)
+        val specialIndex = fishTypes.indexOfLast { it.special }
+        val normalCount = if (specialIndex >= 0) specialIndex else fishTypes.size
         val typeIndex = when {
-            fishTypes.size > 8 && tierRoll < 2 -> fishTypes.lastIndex
-            tierRoll < 38 -> random(min(3, fishTypes.size))
-            tierRoll < 72 -> min(fishTypes.size - 1, 3 + random(2))
-            tierRoll < 94 -> min(fishTypes.size - 1, 5 + random(2))
-            else -> fishTypes.size - 1
+            specialIndex >= 0 && tierRoll < 2 -> specialIndex
+            tierRoll < 38 -> random(min(3, normalCount))
+            tierRoll < 72 -> min(normalCount - 1, 3 + random(2))
+            tierRoll < 94 -> min(normalCount - 1, 5 + random(3))
+            else -> random(normalCount)
         }
         val type = fishTypes[typeIndex]
         val fromLeft = random(2) == 0
@@ -356,11 +367,17 @@ class FishingGameView(
         drawBitmap(canvas, seaweedAlt, w * 0.19f, h - dp(168f), dp(72f), dp(116f), 0.78f)
         drawBitmap(canvas, seaweed, w - dp(100f), h - dp(184f), dp(92f), dp(138f), 0.90f)
         drawBitmap(canvas, seaweedAlt, w * 0.70f, h - dp(158f), dp(66f), dp(108f), 0.76f)
+        for (i in seaweedExtras.indices) {
+            val x = w * (0.08f + i * 0.145f)
+            val size = dp(46f + (i % 3) * 8f)
+            drawBitmap(canvas, seaweedExtras[i], x, h - dp(104f) - size, size, size, 0.58f + (i % 2) * 0.08f)
+        }
         drawBitmap(canvas, rock, w * 0.28f, h - dp(86f), dp(72f), dp(52f), 0.92f)
         drawBitmap(canvas, rockAlt, w * 0.72f, h - dp(76f), dp(54f), dp(40f), 0.88f)
 
-        for (b in bubbles) {
-            val bmp = if (bubbles.indexOf(b) % 2 == 0) bubbleBitmap else bubbleAlt
+        for (i in bubbles.indices) {
+            val b = bubbles[i]
+            val bmp = when (i % 3) { 0 -> bubbleBitmap; 1 -> bubbleAlt; else -> bubbleExtra }
             if (bmp != null) {
                 val d = b.radius * 3.2f
                 drawBitmap(canvas, bmp, b.x - d / 2f, b.y - d / 2f, d, d, 0.48f)
@@ -424,8 +441,13 @@ class FishingGameView(
         canvas.rotate(swimAngle, f.x, f.y)
         val alpha = if (f.hitFlash > 0f) 255 else 245
         paint.alpha = alpha
-        val dst = RectF(f.x - size * 0.5f, f.y - size * 0.5f, f.x + size * 0.5f, f.y + size * 0.5f)
-        canvas.drawBitmap(bmp, null, dst, paint)
+        rect.set(f.x - size * 0.5f, f.y - size * 0.5f, f.x + size * 0.5f, f.y + size * 0.5f)
+        canvas.drawBitmap(bmp, null, rect, paint)
+        val outline = fishOutlines.getOrNull(f.type)
+        if (f.hitFlash > 0f && outline != null) {
+            paint.alpha = 255
+            canvas.drawBitmap(outline, null, rect, paint)
+        }
         paint.alpha = 255
         canvas.restore()
         if (f.special) {
