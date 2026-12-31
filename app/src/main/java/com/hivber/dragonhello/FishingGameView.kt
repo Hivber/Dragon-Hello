@@ -175,6 +175,12 @@ class FishingGameView(
             f.hitFlash = max(0f, f.hitFlash - dt)
             if (f.x < -dp(150f) || f.x > w + dp(150f)) f.active = false
         }
+        for (p in popups) {
+            if (!p.active) continue
+            p.y -= dp(34f) * dt
+            p.life -= dt
+            if (p.life <= 0f) p.active = false
+        }
         for (s in shots) {
             if (!s.active) continue
             s.x += s.vx * dt
@@ -196,6 +202,7 @@ class FishingGameView(
                     if (f.hp <= 0) {
                         f.active = false
                         coins += f.reward
+                        spawnPopup("+${f.reward}", f.x, f.y)
                         kills++
                         wave = 1 + kills / 12
                         onCoinsChanged(coins)
@@ -309,6 +316,13 @@ class FishingGameView(
             }
         }
         for (f in fish) if (f.active) drawFish(canvas, f)
+        for (p in popups) if (p.active) {
+            paint.color = Color.argb((p.life / 0.85f * 255f).toInt().coerceIn(0, 255), 255, 226, 133)
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = dp(17f)
+            paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
+            canvas.drawText(p.label, p.x, p.y, paint)
+        }
         for (s in shots) if (s.active) {
             paint.color = Color.argb(80, 255, 196, 70)
             canvas.drawCircle(s.x, s.y, dp(13f), paint)
