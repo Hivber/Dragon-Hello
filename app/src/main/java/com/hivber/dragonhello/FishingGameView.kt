@@ -345,39 +345,66 @@ class FishingGameView(
     }
 
     private fun drawScene(canvas: Canvas, w: Float, h: Float) {
-        paint.shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(backgroundTop, backgroundBottom, Color.rgb(2, 49, 86)), floatArrayOf(0f, 0.62f, 1f), Shader.TileMode.CLAMP)
+        // Deep-ocean arcade presentation with layered reef silhouettes.
+        paint.shader = LinearGradient(0f, 0f, 0f, h,
+            intArrayOf(Color.rgb(2, 12, 39), Color.rgb(3, 38, 83), Color.rgb(0, 83, 116), Color.rgb(1, 26, 53)),
+            floatArrayOf(0f, 0.34f, 0.76f, 1f), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
-
-        // Soft light shafts and water caustics.
-        for (i in 0..4) {
-            paint.color = Color.argb(16, 120, 226, 255)
-            val x = w * (i / 4f) + sin(elapsed * 0.25f + i) * dp(18f)
-            canvas.drawOval(x - dp(22f), dp(45f), x + dp(22f), h * 0.72f, paint)
+        for (i in 0..6) {
+            val x = w * (i / 6f) + sin(elapsed * 0.22f + i * 1.7f) * dp(16f)
+            paint.color = Color.argb(15 + (i % 3) * 3, 91, 207, 255)
+            val ray = Path().apply {
+                moveTo(x - dp(12f), 0f); lineTo(x + dp(13f), 0f)
+                lineTo(x + dp(76f), h * 0.68f); lineTo(x + dp(28f), h * 0.72f); close()
+            }
+            canvas.drawPath(ray, paint)
         }
+        for (i in 0..4) {
+            val y = h * (0.18f + i * 0.105f) + sin(elapsed * 0.45f + i) * dp(7f)
+            paint.color = Color.argb(10, 120, 222, 255)
+            paint.strokeWidth = dp(2f)
+            canvas.drawLine(w * 0.08f, y, w * 0.92f, y + dp(8f), paint)
+        }
+        val farReef = Path().apply {
+            moveTo(0f, h * 0.79f)
+            cubicTo(w * 0.12f, h * 0.70f, w * 0.19f, h * 0.76f, w * 0.29f, h * 0.82f)
+            cubicTo(w * 0.42f, h * 0.74f, w * 0.56f, h * 0.76f, w * 0.66f, h * 0.83f)
+            cubicTo(w * 0.80f, h * 0.72f, w * 0.91f, h * 0.75f, w, h * 0.81f)
+            lineTo(w, h); lineTo(0f, h); close()
+        }
+        paint.shader = LinearGradient(0f, h * 0.73f, 0f, h,
+            intArrayOf(Color.rgb(5, 75, 101), Color.rgb(2, 39, 61)), Shader.TileMode.CLAMP)
+        canvas.drawPath(farReef, paint)
+        paint.shader = null
+
         cannonPath.reset()
-        cannonPath.moveTo(0f, h - dp(92f))
-        cannonPath.quadTo(w * 0.24f, h - dp(126f), w * 0.50f, h - dp(96f))
-        cannonPath.quadTo(w * 0.78f, h - dp(68f), w, h - dp(104f))
-        cannonPath.lineTo(w, h)
-        cannonPath.lineTo(0f, h)
-        cannonPath.close()
-        paint.shader = LinearGradient(0f, h - dp(125f), 0f, h,
-            intArrayOf(Color.rgb(153, 133, 83), Color.rgb(75, 82, 61), Color.rgb(33, 54, 49)),
+        cannonPath.moveTo(0f, h - dp(108f))
+        cannonPath.cubicTo(w * 0.18f, h - dp(148f), w * 0.30f, h - dp(112f), w * 0.48f, h - dp(126f))
+        cannonPath.cubicTo(w * 0.68f, h - dp(146f), w * 0.84f, h - dp(100f), w, h - dp(132f))
+        cannonPath.lineTo(w, h); cannonPath.lineTo(0f, h); cannonPath.close()
+        paint.shader = LinearGradient(0f, h - dp(150f), 0f, h,
+            intArrayOf(Color.rgb(35, 103, 119), Color.rgb(13, 58, 75), Color.rgb(4, 28, 47)),
             null, Shader.TileMode.CLAMP)
         canvas.drawPath(cannonPath, paint)
         paint.shader = null
-        drawBitmap(canvas, seaweed, dp(4f), h - dp(196f), dp(92f), dp(150f), 0.95f)
-        drawBitmap(canvas, seaweedAlt, w * 0.19f, h - dp(168f), dp(72f), dp(116f), 0.78f)
-        drawBitmap(canvas, seaweed, w - dp(100f), h - dp(184f), dp(92f), dp(138f), 0.90f)
-        drawBitmap(canvas, seaweedAlt, w * 0.70f, h - dp(158f), dp(66f), dp(108f), 0.76f)
+        paint.color = Color.argb(95, 91, 210, 224)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(2f)
+        canvas.drawPath(cannonPath, paint)
+        paint.style = Paint.Style.FILL
+
+        drawBitmap(canvas, rock, w * 0.03f, h - dp(112f), dp(84f), dp(58f), 0.94f)
+        drawBitmap(canvas, rockAlt, w * 0.78f, h - dp(98f), dp(76f), dp(52f), 0.92f)
+        drawBitmap(canvas, seaweed, dp(0f), h - dp(220f), dp(90f), dp(142f), 0.90f)
+        drawBitmap(canvas, seaweedAlt, w * 0.17f, h - dp(174f), dp(66f), dp(112f), 0.72f)
+        drawBitmap(canvas, seaweed, w - dp(88f), h - dp(210f), dp(84f), dp(134f), 0.88f)
+        drawBitmap(canvas, seaweedAlt, w * 0.70f, h - dp(168f), dp(62f), dp(106f), 0.72f)
         for (i in seaweedExtras.indices) {
-            val x = w * (0.08f + i * 0.145f)
-            val size = dp(46f + (i % 3) * 8f)
-            drawBitmap(canvas, seaweedExtras[i], x, h - dp(104f) - size, size, size, 0.58f + (i % 2) * 0.08f)
+            val x = w * (0.05f + i * 0.145f)
+            val size = dp(42f + (i % 3) * 9f)
+            drawBitmap(canvas, seaweedExtras[i], x, h - dp(112f) - size, size, size, 0.52f)
         }
-        drawBitmap(canvas, rock, w * 0.28f, h - dp(86f), dp(72f), dp(52f), 0.92f)
-        drawBitmap(canvas, rockAlt, w * 0.72f, h - dp(76f), dp(54f), dp(40f), 0.88f)
 
         for (i in bubbles.indices) {
             val b = bubbles[i]
@@ -430,135 +457,195 @@ class FishingGameView(
     private fun drawFish(canvas: Canvas, f: Fish) {
         val bmp = fishTypes[f.type].bitmap
         val scale = fishTypes[f.type].scale
-        val size = dp(62f) * scale
+        val fishWidth = dp(66f) * scale
+        val aspect = if (bmp.height > 0) bmp.height.toFloat() / bmp.width.toFloat() else 0.72f
+        val fishHeight = fishWidth * aspect
         if (f.special) {
-            paint.color = Color.argb(58, 255, 210, 74)
-            canvas.drawCircle(f.x, f.y, size * 0.68f + sin(elapsed * 4f) * dp(4f), paint)
-            paint.color = Color.rgb(255, 211, 92)
+            val pulse = sin(elapsed * 4f) * dp(4f)
+            paint.color = Color.argb(42, 255, 190, 55)
+            canvas.drawCircle(f.x, f.y, fishWidth * 0.76f + pulse, paint)
+            paint.color = Color.argb(190, 255, 213, 106)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = dp(2f)
-            canvas.drawCircle(f.x, f.y, size * 0.62f + sin(elapsed * 4f) * dp(4f), paint)
+            canvas.drawCircle(f.x, f.y, fishWidth * 0.68f + pulse, paint)
             paint.style = Paint.Style.FILL
         }
         canvas.save()
-        if (f.vx < 0f) {
-            canvas.scale(-1f, 1f, f.x, f.y)
-        }
-        val swimAngle = sin(elapsed * 7.2f + f.phase) * 3.2f
-        canvas.rotate(swimAngle, f.x, f.y)
-        val alpha = if (f.hitFlash > 0f) 255 else 245
-        paint.alpha = alpha
-        rect.set(f.x - size * 0.5f, f.y - size * 0.5f, f.x + size * 0.5f, f.y + size * 0.5f)
+        if (f.vx < 0f) canvas.scale(-1f, 1f, f.x, f.y)
+        canvas.rotate(sin(elapsed * 5.8f + f.phase) * 2.0f, f.x, f.y)
+        paint.color = Color.argb(72, 0, 8, 24)
+        rect.set(f.x - fishWidth * 0.48f + dp(2f), f.y - fishHeight * 0.42f + dp(4f),
+            f.x + fishWidth * 0.48f + dp(2f), f.y + fishHeight * 0.42f + dp(4f))
+        canvas.drawOval(rect, paint)
+        rect.set(f.x - fishWidth * 0.5f, f.y - fishHeight * 0.5f,
+            f.x + fishWidth * 0.5f, f.y + fishHeight * 0.5f)
+        paint.alpha = if (f.hitFlash > 0f) 255 else 250
         canvas.drawBitmap(bmp, null, rect, paint)
-        val outline = fishOutlines.getOrNull(f.type)
-        if (f.hitFlash > 0f && outline != null) {
-            paint.alpha = 255
-            canvas.drawBitmap(outline, null, rect, paint)
+        if (f.hitFlash > 0f) {
+            paint.color = Color.argb(95, 255, 255, 255)
+            canvas.drawOval(rect, paint)
         }
         paint.alpha = 255
         canvas.restore()
         if (f.special) {
-            paint.color = Color.rgb(255, 226, 133)
-            paint.textSize = dp(11f)
+            paint.color = Color.rgb(255, 225, 139)
+            paint.textSize = dp(12f)
             paint.textAlign = Paint.Align.CENTER
             paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
-            canvas.drawText("宝藏鱼", f.x, f.y - size * 0.58f, paint)
+            canvas.drawText("TREASURE", f.x, f.y - fishHeight * 0.62f, paint)
         }
         if (f.maxHp > 1) {
-            val barW = size * 0.62f
-            val y = f.y + size * 0.40f
-            paint.color = Color.argb(160, 0, 14, 30)
-            canvas.drawRoundRect(f.x - barW / 2f, y, f.x + barW / 2f, y + dp(4f), dp(2f), dp(2f), paint)
-            paint.color = Color.rgb(255, 204, 82)
-            canvas.drawRoundRect(f.x - barW / 2f, y, f.x - barW / 2f + barW * f.hp / f.maxHp, y + dp(4f), dp(2f), dp(2f), paint)
-        }
-        if (f.hitFlash > 0f) {
-            paint.color = Color.argb(115, 255, 255, 255)
-            canvas.drawCircle(f.x, f.y, f.radius * 0.7f, paint)
+            val barW = fishWidth * 0.72f
+            val y = f.y + fishHeight * 0.48f
+            paint.color = Color.argb(205, 1, 11, 28)
+            canvas.drawRect(f.x - barW / 2f, y, f.x + barW / 2f, y + dp(5f), paint)
+            paint.color = Color.rgb(255, 193, 69)
+            canvas.drawRect(f.x - barW / 2f, y, f.x - barW / 2f + barW * f.hp / f.maxHp, y + dp(5f), paint)
         }
     }
 
     private fun drawCannon(canvas: Canvas, w: Float, h: Float) {
         val cx = w * 0.5f
-        val cy = h - dp(70f)
+        val cy = h - dp(66f)
         val angle = atan2(targetY - cy, targetX - cx)
         canvas.save()
         canvas.rotate(angle * 180f / PI.toFloat() + 90f, cx, cy)
-        paint.color = Color.rgb(28, 35, 48)
-        rect.set(cx - dp(13f), cy - dp(64f), cx + dp(13f), cy + dp(8f))
-        canvas.drawRoundRect(rect, dp(8f), dp(8f), paint)
-        paint.color = Color.rgb(205, 158, 75)
-        rect.set(cx - dp(8f), cy - dp(59f), cx + dp(8f), cy - dp(12f))
-        canvas.drawRoundRect(rect, dp(4f), dp(4f), paint)
-        paint.color = Color.rgb(239, 196, 104)
-        canvas.drawCircle(cx, cy, dp(25f), paint)
-        paint.color = Color.rgb(73, 48, 40)
-        canvas.drawCircle(cx, cy, dp(16f), paint)
+        paint.color = Color.argb(110, 0, 0, 0)
+        canvas.drawOval(cx - dp(43f), cy - dp(18f), cx + dp(43f), cy + dp(18f), paint)
+        paint.shader = LinearGradient(cx - dp(22f), cy - dp(62f), cx + dp(22f), cy,
+            intArrayOf(Color.rgb(15, 27, 43), Color.rgb(84, 113, 132), Color.rgb(23, 38, 54)), Shader.TileMode.CLAMP)
+        cannonPath.reset()
+        cannonPath.moveTo(cx - dp(19f), cy + dp(10f))
+        cannonPath.lineTo(cx - dp(15f), cy - dp(70f))
+        cannonPath.lineTo(cx - dp(11f), cy - dp(82f))
+        cannonPath.lineTo(cx + dp(11f), cy - dp(82f))
+        cannonPath.lineTo(cx + dp(15f), cy - dp(70f))
+        cannonPath.lineTo(cx + dp(19f), cy + dp(10f))
+        cannonPath.close()
+        canvas.drawPath(cannonPath, paint)
+        paint.shader = null
+        paint.color = Color.rgb(11, 21, 34)
+        rect.set(cx - dp(13f), cy - dp(84f), cx + dp(13f), cy - dp(70f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(195, 151, 67)
+        rect.set(cx - dp(15f), cy - dp(72f), cx + dp(15f), cy - dp(65f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(32, 52, 69)
+        rect.set(cx - dp(23f), cy - dp(8f), cx + dp(23f), cy + dp(12f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(217, 173, 86)
+        rect.set(cx - dp(26f), cy - dp(15f), cx + dp(26f), cy - dp(5f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(55, 77, 92)
+        canvas.drawCircle(cx, cy, dp(17f), paint)
+        paint.color = Color.rgb(185, 139, 57)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(3f)
+        canvas.drawCircle(cx, cy, dp(17f), paint)
+        paint.style = Paint.Style.FILL
+        paint.color = Color.rgb(18, 33, 49)
+        canvas.drawCircle(cx, cy, dp(9f), paint)
         if (cannonFlash > 0f) {
             val strength = (cannonFlash / 0.11f).coerceIn(0f, 1f)
-            paint.color = Color.argb((210f * strength).toInt(), 255, 226, 139)
-            canvas.drawCircle(cx, cy - dp(66f), dp(8f + 7f * strength), paint)
-            paint.color = Color.argb((110f * strength).toInt(), 255, 169, 64)
-            canvas.drawCircle(cx, cy - dp(66f), dp(15f + 9f * strength), paint)
+            paint.color = Color.argb((220f * strength).toInt(), 255, 238, 178)
+            canvas.drawCircle(cx, cy - dp(84f), dp(8f + 7f * strength), paint)
+            paint.color = Color.argb((115f * strength).toInt(), 255, 158, 48)
+            canvas.drawCircle(cx, cy - dp(84f), dp(16f + 10f * strength), paint)
         }
         canvas.restore()
     }
 
     private fun drawHud(canvas: Canvas, w: Float, h: Float) {
-        paint.color = Color.argb(185, 3, 16, 35)
-        rect.set(dp(10f), dp(10f), w - dp(10f), dp(60f))
-        canvas.drawRoundRect(rect, dp(9f), dp(9f), paint)
-        paint.color = Color.rgb(255, 222, 139)
-        paint.textSize = dp(18f)
+        paint.color = Color.argb(218, 2, 12, 31)
+        rect.set(dp(8f), dp(8f), w - dp(8f), dp(58f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(190, 145, 63)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1f)
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = Color.rgb(255, 215, 124)
+        paint.textSize = dp(19f)
         paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
         paint.textAlign = Paint.Align.LEFT
-        canvas.drawText("金币  $coins", dp(22f), dp(42f), paint)
-        paint.color = Color.WHITE
-        paint.textSize = dp(12f)
+        canvas.drawText("◈ $coins", dp(20f), dp(36f), paint)
+        paint.color = Color.rgb(157, 209, 235)
+        paint.textSize = dp(11f)
         paint.textAlign = Paint.Align.RIGHT
-        canvas.drawText("击中 $kills  ·  第 $wave 波", w - dp(22f), dp(40f), paint)
+        canvas.drawText("HITS $kills   /   WAVE $wave", w - dp(18f), dp(34f), paint)
 
-        paint.color = Color.argb(185, 3, 16, 35)
-        rect.set(dp(10f), h - dp(132f), dp(84f), h - dp(88f))
-        canvas.drawRoundRect(rect, dp(7f), dp(7f), paint)
-        rect.set(w - dp(84f), h - dp(132f), w - dp(10f), h - dp(88f))
-        canvas.drawRoundRect(rect, dp(7f), dp(7f), paint)
-        paint.color = Color.WHITE
-        paint.textAlign = Paint.Align.CENTER
-        paint.textSize = dp(22f)
-        canvas.drawText("−", dp(47f), h - dp(101f), paint)
-        canvas.drawText("+", w - dp(47f), h - dp(101f), paint)
-        paint.color = Color.rgb(255, 221, 139)
-        paint.textSize = dp(10f)
-        canvas.drawText("火力 $power", w / 2f, h - dp(116f), paint)
+        paint.color = Color.argb(218, 2, 12, 31)
+        rect.set(dp(8f), dp(68f), dp(70f), dp(108f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(190, 145, 63)
+        paint.style = Paint.Style.STROKE
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
         paint.color = Color.WHITE
         paint.textSize = dp(11f)
-        canvas.drawText("按住屏幕发射 · 单发 ${fireCost * power} 金币", w / 2f, h - dp(18f), paint)
-
-        paint.color = Color.argb(180, 3, 16, 35)
-        rect.set(dp(10f), dp(72f), dp(76f), dp(108f))
-        canvas.drawRoundRect(rect, dp(7f), dp(7f), paint)
-        paint.color = Color.WHITE
         paint.textAlign = Paint.Align.CENTER
-        paint.textSize = dp(12f)
-        canvas.drawText("返回", dp(43f), dp(95f), paint)
+        canvas.drawText("BACK", dp(39f), dp(91f), paint)
+
+        val panelTop = h - dp(126f)
+        paint.color = Color.argb(226, 2, 12, 31)
+        rect.set(dp(8f), panelTop, w - dp(8f), h - dp(8f))
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(190, 145, 63)
+        paint.style = Paint.Style.STROKE
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
+
+        val buttonY = h - dp(91f)
+        rect.set(dp(18f), buttonY - dp(22f), dp(66f), buttonY + dp(12f))
+        paint.color = Color.rgb(26, 50, 72)
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(220, 176, 88)
+        paint.style = Paint.Style.STROKE
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = Color.WHITE
+        paint.textSize = dp(21f)
+        canvas.drawText("−", dp(42f), buttonY + dp(3f), paint)
+
+        rect.set(w - dp(66f), buttonY - dp(22f), w - dp(18f), buttonY + dp(12f))
+        paint.color = Color.rgb(26, 50, 72)
+        canvas.drawRect(rect, paint)
+        paint.color = Color.rgb(220, 176, 88)
+        paint.style = Paint.Style.STROKE
+        canvas.drawRect(rect, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = Color.WHITE
+        canvas.drawText("+", w - dp(42f), buttonY + dp(3f), paint)
+
+        paint.color = Color.rgb(255, 218, 132)
+        paint.textSize = dp(14f)
+        paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
+        canvas.drawText("CANNON POWER  $power / 4", w / 2f, h - dp(100f), paint)
+        paint.color = Color.rgb(184, 211, 228)
+        paint.textSize = dp(10f)
+        paint.typeface = android.graphics.Typeface.DEFAULT
+        canvas.drawText("HOLD TO FIRE  ·  ${fireCost * power} COINS / SHOT", w / 2f, h - dp(22f), paint)
 
         if (gameOver) {
-            paint.color = Color.argb(205, 2, 10, 24)
+            paint.color = Color.argb(226, 1, 7, 22)
             canvas.drawRect(0f, 0f, w, h, paint)
-            paint.color = Color.rgb(255, 220, 135)
-            paint.textSize = dp(26f)
+            paint.color = Color.rgb(255, 213, 120)
+            paint.textSize = dp(27f)
             paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            canvas.drawText("金币不足", w / 2f, h * 0.43f, paint)
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawText("COINS DEPLETED", w / 2f, h * 0.43f, paint)
             paint.color = Color.WHITE
+            paint.textSize = dp(13f)
+            canvas.drawText("RETURN TO LOBBY TO RESET DEMO COINS", w / 2f, h * 0.48f, paint)
+            paint.color = Color.rgb(139, 91, 38)
+            rect.set(w * 0.24f, h * 0.52f, w * 0.76f, h * 0.59f)
+            canvas.drawRect(rect, paint)
+            paint.color = Color.rgb(255, 232, 177)
+            paint.style = Paint.Style.STROKE
+            canvas.drawRect(rect, paint)
+            paint.style = Paint.Style.FILL
             paint.textSize = dp(15f)
-            canvas.drawText("返回大厅领取演示金币", w / 2f, h * 0.48f, paint)
-            paint.color = Color.rgb(193, 135, 63)
-            rect.set(w * 0.25f, h * 0.52f, w * 0.75f, h * 0.59f)
-            canvas.drawRoundRect(rect, dp(8f), dp(8f), paint)
-            paint.color = Color.WHITE
-            paint.textSize = dp(16f)
-            canvas.drawText("返回游戏大厅", w / 2f, h * 0.565f, paint)
+            canvas.drawText("BACK TO LOBBY", w / 2f, h * 0.565f, paint)
         }
     }
 
