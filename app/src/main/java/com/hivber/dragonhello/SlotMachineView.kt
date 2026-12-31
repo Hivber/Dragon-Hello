@@ -33,6 +33,7 @@ class SlotMachineView(
     private var result = intArrayOf(0, 0, 0)
     private var progress = 1f
     private var spinning = false
+    private var animationCancelled = false
     private var spinAnimator: ValueAnimator? = null
     private val density = resources.displayMetrics.density
     private fun dp(value: Float) = value * density
@@ -115,7 +116,7 @@ class SlotMachineView(
             }
             return true
         }
-        return event.action == MotionEvent.ACTION_DOWN
+        return true
     }
 
     override fun performClick(): Boolean {
@@ -126,6 +127,7 @@ class SlotMachineView(
     private fun startSpin(next: IntArray) {
         result = next.copyOf()
         spinning = true
+        animationCancelled = false
         progress = 0f
         spinAnimator?.cancel()
         spinAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -136,11 +138,16 @@ class SlotMachineView(
                 invalidate()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationCancel(animation: android.animation.Animator) {
+                    animationCancelled = true
+                }
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     spinning = false
-                    progress = 1f
-                    invalidate()
-                    onSpinFinished(result.copyOf())
+                    if (!animationCancelled) {
+                        progress = 1f
+                        invalidate()
+                        onSpinFinished(result.copyOf())
+                    }
                 }
             })
             start()
