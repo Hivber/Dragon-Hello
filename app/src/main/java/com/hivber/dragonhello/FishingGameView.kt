@@ -188,7 +188,7 @@ class FishingGameView(
                     f.hitFlash = 0.12f
                     if (f.hp <= 0) {
                         f.active = false
-                        coins += f.reward * power
+                        coins += f.reward
                         kills++
                         wave = 1 + kills / 12
                         onCoinsChanged(coins)
@@ -227,7 +227,8 @@ class FishingGameView(
     }
 
     private fun fireShot(w: Float, h: Float) {
-        if (coins < fireCost) {
+        val shotCost = fireCost * power
+        if (coins < shotCost) {
             firing = false
             gameOver = true
             return
@@ -248,7 +249,7 @@ class FishingGameView(
         slot.vy = dy * velocity
         slot.damage = power
         slot.life = 0f
-        coins -= fireCost
+        coins -= shotCost
         onCoinsChanged(coins)
         fireCooldown = fireInterval
     }
@@ -367,7 +368,7 @@ class FishingGameView(
         canvas.drawText("火力 $power", w / 2f, h - dp(116f), paint)
         paint.color = Color.WHITE
         paint.textSize = dp(11f)
-        canvas.drawText("按住屏幕发射 · 单发 $fireCost 金币", w / 2f, h - dp(18f), paint)
+        canvas.drawText("按住屏幕发射 · 单发 ${fireCost * power} 金币", w / 2f, h - dp(18f), paint)
 
         paint.color = Color.argb(180, 3, 16, 35)
         rect.set(dp(10f), dp(72f), dp(76f), dp(108f))
@@ -410,7 +411,7 @@ class FishingGameView(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 if (gameOver) return true
-                if (event.actionMasked == MotionEvent.ACTION_DOWN && y < dp(112f) && x < dp(82f)) {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && y in dp(66f)..dp(112f) && x < dp(82f)) {
                     onExit()
                     return true
                 }
