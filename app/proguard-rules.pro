@@ -1,2 +1,2 @@
+-keep class com.hivber.dragonhello.MainActivity { native <methods>; }
 -keepclasseswithmembernames class * { native <methods>; }
--keep class com.hivber.dragonhello.** { *; }
