@@ -12,7 +12,9 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 - Four cannon power levels; higher power increases shot damage and the coin cost per shot.
 - Fish waves become denser as the player's kill count increases.
 - Coins are deducted when firing and awarded only when a fish is defeated. Balance persists locally.
-- Fixed-size fish and projectile pools reduce per-frame allocation pressure.
+- Fixed-size fish, projectile, floating-reward, and particle pools reduce per-frame allocation pressure.
+- Fish swim with a subtle body sway; hits emit water-like spark particles and captures trigger a gold particle burst.
+- A rare treasure fish encounter appears with a gold aura, a 10-hit health bar, and a 300-coin reward.
 
 ### Slot machine
 - Three-reel Canvas game with staggered spin/stop animation, six symbols, a 20-coin wager, and local payout settlement.
@@ -35,7 +37,7 @@ Selected fish and underwater PNGs are from **Kenney — Fish Pack**, licensed un
 
 ## Current limitations / next work
 
-The fish shooter is a first playable gameplay prototype, not a finished commercial-grade game. Fish currently use static directional sprites while moving; frame-based swim animations, richer hit/death effects, cannon and impact audio, boss encounters, and balance testing remain to be added. Lucky wheel remains a placeholder. Device-level performance and touch testing are still required.
+The fish shooter is a playable prototype, not a finished commercial-grade game. Fish still use static directional sprites with procedural body sway rather than authored frame-by-frame animation. Dedicated capture-net effects, cannon and impact audio, more enemy patterns, the real lucky-wheel game, and device-level performance/touch testing remain outstanding.
 
 ## Security model
 
