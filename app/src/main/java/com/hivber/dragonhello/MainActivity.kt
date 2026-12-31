@@ -72,7 +72,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setBackgroundColor(Color.rgb(111, 62, 153))
             setOnClickListener {
-                if (mode == 0) openSlot() else playDemo(mode)
+                when (mode) { 0 -> openSlot(); 1 -> openFishing(); else -> playDemo(mode) }
             }
         }, LinearLayout.LayoutParams(-1, 66).apply {
             setMargins(0, 12, 0, 4)
@@ -128,8 +128,22 @@ class MainActivity : Activity() {
         refresh()
     }
 
+    private fun openFishing() {
+        val game = FishingGameView(
+            context = this,
+            initialCoins = coins,
+            random = { bound -> nativeRandom(bound) },
+            onCoinsChanged = { newBalance ->
+                coins = newBalance
+                getPreferences(MODE_PRIVATE).edit().putInt("coins", coins).apply()
+            },
+            onExit = { showLobby() }
+        )
+        setContentView(game)
+    }
+
     private fun playDemo(mode: Int) {
-        val cost = if (mode == 1) 10 else 20
+        val cost = 20
         if (coins < cost) {
             status.text = "金币不足，请重置演示金币"
             return
