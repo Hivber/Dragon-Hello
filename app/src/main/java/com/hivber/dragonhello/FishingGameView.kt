@@ -586,15 +586,6 @@ class FishingGameView(
         paint.textAlign = Paint.Align.CENTER
         canvas.drawText("BACK", dp(39f), dp(91f), paint)
 
-        val panelTop = h - dp(126f)
-        paint.color = Color.argb(226, 2, 12, 31)
-        rect.set(dp(8f), panelTop, w - dp(8f), h - dp(8f))
-        canvas.drawRect(rect, paint)
-        paint.color = Color.rgb(190, 145, 63)
-        paint.style = Paint.Style.STROKE
-        canvas.drawRect(rect, paint)
-        paint.style = Paint.Style.FILL
-
         val buttonY = h - dp(91f)
         rect.set(dp(18f), buttonY - dp(22f), dp(66f), buttonY + dp(12f))
         paint.color = Color.rgb(26, 50, 72)
@@ -620,11 +611,11 @@ class FishingGameView(
         paint.color = Color.rgb(255, 218, 132)
         paint.textSize = dp(14f)
         paint.typeface = android.graphics.Typeface.create("sans-serif-black", 1)
-        canvas.drawText("CANNON POWER  $power / 4", w / 2f, h - dp(100f), paint)
+        canvas.drawText("POWER  $power / 4", w * 0.25f, h - dp(100f), paint)
         paint.color = Color.rgb(184, 211, 228)
         paint.textSize = dp(10f)
         paint.typeface = android.graphics.Typeface.DEFAULT
-        canvas.drawText("HOLD TO FIRE  ·  ${fireCost * power} COINS / SHOT", w / 2f, h - dp(22f), paint)
+        canvas.drawText("HOLD TO FIRE  ·  ${fireCost * power} COINS", w * 0.75f, h - dp(100f), paint)
 
         if (gameOver) {
             paint.color = Color.argb(226, 1, 7, 22)
