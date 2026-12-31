@@ -1,27 +1,41 @@
-# Dragon Hello — Android Game
+# Dragon Hello — Android Arcade Prototype
 
-Standalone portrait Android arcade prototype with offline virtual coins. This is an original arcade presentation and does not use PG Soft trademarks or proprietary game assets.
+A standalone portrait Android arcade game with offline virtual coins. The presentation is original and does not use PG Soft trademarks, proprietary game code, or copied commercial-game UI.
 
-## Current implementation
+## Current playable modes
 
-- **Arcade lobby:** three entry points, locally persisted virtual-coin balance, and demo balance reset.
-- **Slot machine:** a Canvas-rendered three-reel game with staggered spin/stop animation, six symbols, a 20-coin wager, and local payout settlement.
-  - Three 7 symbols: 500 coins.
-  - Any other three-of-a-kind: 150 coins.
-  - One matching pair: 35 coins.
-  - No match: 0 coins.
-- **Fishing:** currently a placeholder reward demonstration. No real-time fish scene, cannon controls, projectile simulation, or hit detection yet.
-- **Lucky wheel:** currently a placeholder reward demonstration. No wheel graphic, spin animation, or segmented outcome presentation yet.
+### Fish shooter — primary mode
+- Real-time portrait underwater arcade scene with continuously swimming fish.
+- Eight fish variants sourced from Kenney's CC0 Fish Pack, plus underwater terrain, seaweed, rocks, and bubbles.
+- Touch-and-hold aiming and automatic cannon fire; shots travel through the scene and use hit-radius collision against live fish.
+- Fish have different movement speeds, hit points, sizes, and coin rewards. Larger species take multiple hits and pay more.
+- Four cannon power levels; higher power increases shot damage and the coin cost per shot.
+- Fish waves become denser as the player's kill count increases.
+- Coins are deducted when firing and awarded only when a fish is defeated. Balance persists locally.
+- Fixed-size fish and projectile pools reduce per-frame allocation pressure.
 
-The slot game is a first playable prototype, not a finished commercial-grade game. Visual polish, audio, accessibility, balancing, and on-device testing remain outstanding.
+### Slot machine
+- Three-reel Canvas game with staggered spin/stop animation, six symbols, a 20-coin wager, and local payout settlement.
+- Three 7 symbols: 500 coins; other three-of-a-kind: 150 coins; pair: 35 coins.
+
+### Lucky wheel
+- Still a placeholder reward demonstration. A real wheel graphic, spin animation, and segmented outcome presentation are not implemented yet.
+
+## Art assets and licensing
+
+Selected fish and underwater PNGs are from **Kenney — Fish Pack**, licensed under **CC0 1.0 Universal**. The selected files and license record are in `app/src/main/assets/fishing/`. See `ASSET_LICENSE.txt` in that directory and https://kenney.nl/assets/fish-pack.
 
 ## Stack
 
-- Kotlin Android host and UI
+- Kotlin Android host and gameplay
+- Android Canvas rendering and frame-synchronised updates
 - C++17 Android NDK core for bounded random outcomes
-- Android Canvas and ValueAnimator for the current slot presentation
 - Android Gradle Plugin 8.7.3 / Gradle 8.9 / JDK 17
 - R8 minification and resource shrinking for release builds
+
+## Current limitations / next work
+
+The fish shooter is a first playable gameplay prototype, not a finished commercial-grade game. Fish currently use static directional sprites while moving; frame-based swim animations, richer hit/death effects, cannon and impact audio, boss encounters, and balance testing remain to be added. Lucky wheel remains a placeholder. Device-level performance and touch testing are still required.
 
 ## Security model
 
