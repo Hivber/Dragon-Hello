@@ -79,6 +79,7 @@ class FishingGameView(
     private var targetX = 0f
     private var targetY = 0f
     private var firing = false
+    private var controlTouch = false
     private var fireCooldown = 0f
     private var spawnCooldown = 0.2f
     private var elapsed = 0f
