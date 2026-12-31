@@ -6,7 +6,7 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 
 ### Fish shooter — primary mode
 - Real-time portrait underwater arcade scene with continuously swimming fish.
-- Eight fish variants sourced from Kenney's CC0 Fish Pack, plus underwater terrain, seaweed, rocks, and bubbles.
+- Nine fish variants sourced from Kenney's CC0 Fish Pack, plus matching hit-outline sprites and an expanded set of layered seaweed, rocks, and bubble sprites.
 - Touch-and-hold aiming and automatic cannon fire; shots travel through the scene and use hit-radius collision against live fish.
 - Fish have different movement speeds, hit points, sizes, and coin rewards. Larger species take multiple hits and pay more.
 - Four cannon power levels; higher power increases shot damage and the coin cost per shot.
@@ -25,7 +25,7 @@ A standalone portrait Android arcade game with offline virtual coins. The presen
 
 ## Art assets and licensing
 
-Selected fish and underwater PNGs are from **Kenney — Fish Pack**, licensed under **CC0 1.0 Universal**. The selected files and license record are in `app/src/main/assets/fishing/`. See `ASSET_LICENSE.txt` in that directory and https://kenney.nl/assets/fish-pack.
+Fish, hit-outline, and underwater scenery PNGs are from **Kenney — Fish Pack**, licensed under **CC0 1.0 Universal**. Additional 128×128 assets were copied directly from the `Double/` folder of the public mirror. All selected files and the license record are in `app/src/main/assets/fishing/`. See `ASSET_LICENSE.txt` and https://kenney.nl/assets/fish-pack.
 
 ## Stack
 
